@@ -179,11 +179,12 @@ public static int Max_Size = -1;
 1. keep size :
 
 ```java
-packKeepSize(file, false);
+File[] array = pixelPacker.listFiles(imageFile);
+packKeepSize(array, false);
 //or
-pack(file, 0, 0, 0, 0, -1, -1, 0, 0, false);
+pack(array, 0, 0, 0, 0, -1, -1, 0, 0, false);
 //or
-pack(file, 0, 0, 0, 0, 3, 3, 0, 0, false);
+pack(array, 0, 0, 0, 0, 3, 3, 0, 0, false);
 ```
 
 ![image](https://github.com/neverever1533/PixelPacker/blob/main/sheets_pack_keep_3x3.png)
@@ -191,11 +192,11 @@ pack(file, 0, 0, 0, 0, 3, 3, 0, 0, false);
 2. keep size + trim :
 
 ```java
-packKeepSize(file, true);
+packKeepSize(array, true);
 //or
-pack(file, 0, 0, 0, 0, -1, -1, 0, 0, true);
+pack(array, 0, 0, 0, 0, -1, -1, 0, 0, true);
 //or
-pack(file, 0, 0, 0, 0, 3, 3, 0, 0, true);
+pack(array, 0, 0, 0, 0, 3, 3, 0, 0, true);
 ```
 
 ![image](https://github.com/neverever1533/PixelPacker/blob/main/sheets_pack_keep_3x3_trim.png)
@@ -203,11 +204,11 @@ pack(file, 0, 0, 0, 0, 3, 3, 0, 0, true);
 3. max size :
 
 ```java
-packMaxSize(file, false);
+packMaxSize(array, false);
 //or
-pack(file, 0, 0, -1, -1, -1, -1, 0, 0, false);
+pack(array, 0, 0, -1, -1, -1, -1, 0, 0, false);
 //or
-pack(file, 0, 0, -1, -1, 3, 3, 0, 0, false);
+pack(array, 0, 0, -1, -1, 3, 3, 0, 0, false);
 ```
 
 ![image](https://github.com/neverever1533/PixelPacker/blob/main/sheets_pack_max_3x3.png)
@@ -215,11 +216,11 @@ pack(file, 0, 0, -1, -1, 3, 3, 0, 0, false);
 4. max size + trim :
 
 ```java
-packMaxSize(file, true);
+packMaxSize(array, true);
 //or
-pack(file, 0, 0, -1, -1, -1, -1, 0, 0, true);
+pack(array, 0, 0, -1, -1, -1, -1, 0, 0, true);
 //or
-pack(file, 0, 0, -1, -1, 3, 3, 0, 0, true);
+pack(array, 0, 0, -1, -1, 3, 3, 0, 0, true);
 ```
 
 ![image](https://github.com/neverever1533/PixelPacker/blob/main/sheets_pack_max_3x3_trim.png)
@@ -230,13 +231,13 @@ pack(file, 0, 0, -1, -1, 3, 3, 0, 0, true);
 * 5.2 packPolygonNon :
 
 ```java
-packPolygon(file, false);
+packPolygon(array, false);
 ```
 
 ![image](https://github.com/neverever1533/PixelPacker/blob/main/sheets_pack_polygon_1.png)
 
 ```java
-packPolygonNon(file, false);
+packPolygonNon(array, false);
 ```
 
 以下情况适合packPolygonNon紧凑打包：
@@ -295,13 +296,7 @@ packer.setPackVertical(PixelSheet.Is_Pack_Horizontal);
 packer.setPackDirection(PixelSheet.Direction_Right, PixelSheet.Direction_Up);
 packer.setPackLevel(PixelSheet.Pack_Level_Extreme);
 packer.setPackSize(256, 256);
-packer.packPolygonNon(packImageFile, false);
-```
-
-or:
-
-```java
-File[] array = packImageFile.getParentFile.listFiles();
+File[] array = packer.listFiles(packImageFile);
 packer.packPolygonNon(array, false);
 ```
 
@@ -315,7 +310,7 @@ packer.packPolygonNon(array, false);
 
 ```java
 packer.setPackVertical(true);
-packer.packMaxSize(file, false);
+packer.packMaxSize(array, false);
 ```
 
 ![image](https://github.com/neverever1533/PixelPacker/blob/main/sheets_pack_max_3x3_1.png)
@@ -325,7 +320,10 @@ packer.packMaxSize(file, false);
 8. drawImage:
 
 ```java
-File[] array = packImageFile.getParentFile.listFiles();
+File[] array = packer.listFiles(packImageFile);
+//or:
+//String fileSuffix = "png";
+//File[] array = packer.listFiles(packImageFile, fileSuffix);
 pack(rootImage, array, propFile);
 ```
 
@@ -459,12 +457,6 @@ public void setPackSize(int width, int height){}
 打包：
 
 ```java
-public void pack(File file, int x, int y, int width, int height, int lineSize, int rowSize, int lineWidth, int rowHeight, boolean isTrim) {}
-```
-
-or:
-
-```java
 public void pack(File[] array, int x, int y, int width, int height, int lineSize, int rowSize, int lineWidth, int rowHeight, boolean isTrim) {}
 ```
 
@@ -475,12 +467,6 @@ packKeepSize()，packMaxSize()，packLine...()，packRow...()等皆调用此方�
 
 ```java
 public void pack(File rootImageFile, File imageFile, int x, int y){}
-```
-
-or:
-
-```java
-public void pack(File rootImageFile, File imageFile, File propFile){}
 ```
 
 绘制多张:
@@ -494,16 +480,6 @@ public void pack(File rootImageFile, File[] array, File propFile){}
 * pack keep size
 
 ```java
-public void packKeepSize(File file, boolean isTrim) {}
-```
-
-```java
-public void packKeepSize(File file, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {}
-```
-
-or:
-
-```java
 public void packKeepSize(File[] array, boolean isTrim) {}
 ```
 
@@ -512,16 +488,6 @@ public void packKeepSize(File[] array, int x, int y, int lineWidth, int rowHeigh
 ```
 
 * pack max size
-
-```java
-public void packMaxSize(File file, boolean isTrim) {}
-```
-
-```java
-public void packMaxSize(File file, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {}
-```
-
-or:
 
 ```java
 public void packMaxSize(File[] array, boolean isTrim) {}
@@ -542,16 +508,6 @@ packKeepSize(file, isTrim)和packMaxSize(file, isTrim)中，默认行列均为-1
 * pack line keep size
 
 ```java
-public void packLineKeepSize(File file, boolean isTrim) {}
-```
-
-```java
-public void packLineKeepSize(File file, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {}
-```
-
-or:
-
-```java
 public void packLineKeepSize(File[] array, boolean isTrim) {}
 ```
 
@@ -560,16 +516,6 @@ public void packLineKeepSize(File[] array, int x, int y, int lineWidth, int rowH
 ```
 
 * pack line max size
-
-```java
-public void packLineMaxSize(File file, boolean isTrim) {}
-```
-
-```java
-public void packLineMaxSize(File file, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {}
-```
-
-or:
 
 ```java
 public void packLineMaxSize(File[] array, boolean isTrim) {}
@@ -589,34 +535,14 @@ public void packLineMaxSize(File[] array, int x, int y, int lineWidth, int rowHe
 * pack row keep size
 
 ```java
-public void packRowKeepSize(File file, boolean isTrim) {}
+public void packRowKeepSize(File[] array, boolean isTrim) {}
 ```
 
 ```java
-public void packRowKeepSize(File file, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {}
-```
-
-or:
-
-```java
-public void packRowKeepSize(File file, boolean isTrim) {}
-```
-
-```java
-public void packRowKeepSize(File file, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {}
+public void packRowKeepSize(File[] array, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {}
 ```
 
 * pack row max size
-
-```java
-public void packRowMaxSize(File file, boolean isTrim) {}
-```
-
-```java
-public void packRowMaxSize(File file, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {}
-```
-
-or:
 
 ```java
 public void packRowMaxSize(File[] array, boolean isTrim) {}
@@ -638,12 +564,6 @@ public void packRowMaxSize(File[] array, int x, int y, int lineWidth, int rowHei
 * pack polygon
 
 ```java
-public void packPolygon(File file, boolean isTrim) {}
-```
-
-or:
-
-```java
 public void packPolygon(File[] array, boolean isTrim) {}
 ```
 
@@ -652,12 +572,6 @@ public void packPolygon(File[] array, boolean isTrim) {}
 ##### 4.2 混合打包（PackPolygonNon）
 
 * pack polygon non
-
-```java
-public void packPolygonNon(File file, boolean isTrim) {}
-```
-
-or:
 
 ```java
 public void packPolygonNon(File[] array, boolean isTrim) {}
@@ -671,16 +585,6 @@ public void packPolygonNon(File[] array, boolean isTrim) {}
 #### 5. 打包集 （Pack Properties）：
 
 * pack properties
-
-```java
-public void pack(File imageFile, File propFile, boolean isTrim) {}
-```
-
-```java
-public void pack(File imageFile, Properties properties, boolean isTrim) {}
-```
-
-or:
 
 ```java
 public void pack(File[] array, File propFile, boolean isTrim) {}
