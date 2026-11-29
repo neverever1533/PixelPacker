@@ -968,7 +968,7 @@ public class PixelSheet {
 
     private BufferedImage unpack(BufferedImage root, Properties properties, int index, boolean isTrim, boolean isAlpha) {
         if (null != root && null != properties) {
-//            System.out.println("ps888:" + properties);
+//            System.out.println("ps971:" + properties);
             Rectangle r = getBounds(properties, index);
             if (null != r) {
                 if (isAlpha) {
