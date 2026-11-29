@@ -81,9 +81,11 @@ public class PixelPacker {
         String string = readString(file);
         JsonUtils jsonUtils = new JsonUtils();
         JsonObject jsonObject = jsonUtils.parseJsonObject(string);
+//        System.out.println("pp84:" + jsonObject);
         Properties properties = toProperties(jsonObject);
+//        System.out.println("pp86:" + properties);
         properties = format(properties);
-//        System.out.println("read properties:" + properties);
+//        System.out.println("format properties:" + properties);
         return properties;
     }
 
@@ -140,11 +142,12 @@ public class PixelPacker {
     private Properties format(Properties properties) {
         if (null != properties) {
             Properties prop = new Properties();
-            for (int i = 0; i < properties.size(); i++) {
-                Object object = properties.get(i);
-                if (null == object) {
-                    object = properties.get(String.valueOf(i));
-                }
+            Set<Object> keys = properties.keySet();
+            int index = 0;
+            for (Iterator<Object> iterator = keys.iterator(); iterator.hasNext(); ) {
+                Object key = iterator.next();
+                Object object = properties.get(key);
+//                System.out.println("pp150:" + object);
                 if (object instanceof Properties) {
                     Properties p_info = (Properties) object;
                     Properties p = new Properties();
@@ -181,7 +184,7 @@ public class PixelPacker {
                         p.put(tag_shape, obj);
                     }
                     if (!p.isEmpty()) {
-                        prop.put(i, p);
+                        prop.put(index++, p);
                     }
                 }
             }
@@ -279,7 +282,10 @@ public class PixelPacker {
 
     public BufferedImage read(File file) {
         try {
-            return ImageIO.read(file);
+            if (null != file && file.exists()) {
+                return ImageIO.read(file);
+            }
+            return null;
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -356,18 +362,59 @@ public class PixelPacker {
         pixelSheet.setPackSize(width, height);
     }
 
-    public void pack(File file, int x, int y, int width, int height, int lineSize, int rowSize, int lineWidth, int rowHeight, boolean isTrim) {
-        if (null != file) {
-            File dirFile;
-            if (file.isFile()) {
-                dirFile = file.getParentFile();
-            } else {
-                dirFile = file;
-            }
-            if (null != dirFile) {
-                pack(dirFile.listFiles(), x, y, width, height, lineSize, rowSize, lineWidth, rowHeight, isTrim);
-            }
+    public FileFilter getFileFilter(String fileSuffix) {
+        if (null != fileSuffix) {
+            String suffix = fileSuffix.toLowerCase();
+            FileFilter fileFilter = new FileFilter() {
+                @Override
+                public boolean accept(File file) {
+                    return file.getName().toLowerCase().endsWith(suffix);
+                }
+            };
+            return fileFilter;
         }
+        return null;
+    }
+
+    public File[] listFiles(File imageFile) {
+        File dirFile = getParentFile(imageFile);
+        if (null != dirFile) {
+            return dirFile.listFiles();
+        }
+        return null;
+    }
+
+    public File[] listFiles(File imageFile, String fileSuffix) {
+        return listFiles(imageFile, getFileFilter(fileSuffix));
+    }
+
+    public File[] listFiles(File imageFile, FileFilter fileFilter) {
+        File dirFile = getParentFile(imageFile);
+        if (null != dirFile) {
+            return dirFile.listFiles(fileFilter);
+        }
+        return null;
+    }
+
+    public File[] listFiles(File imageFile, FilenameFilter filenameFilter) {
+        File dirFile = getParentFile(imageFile);
+        if (null != dirFile) {
+            return dirFile.listFiles(filenameFilter);
+        }
+        return null;
+    }
+
+    private File getParentFile(File imageFile) {
+        if (null != imageFile) {
+            File dirFile;
+            if (imageFile.isFile()) {
+                dirFile = imageFile.getParentFile();
+            } else {
+                dirFile = imageFile;
+            }
+            return dirFile;
+        }
+        return null;
     }
 
     public void pack(File[] array, int x, int y, int width, int height, int lineSize, int rowSize, int lineWidth, int rowHeight, boolean isTrim) {
@@ -415,8 +462,9 @@ public class PixelPacker {
     }
 
     public void pack(File imageFile, File[] array, Properties properties) {
+//        System.out.println("pp431:" + properties);
         array = sort(array, properties);
-//        System.out.println("pp426:" + array.length);
+//        System.out.println("pp426:" + Arrays.toString(array));
         BufferedImage image = pack(imageFile, toList(array), properties);
         String info = suffix_Pack + suffix_Properties;
         if (null != imageFile) {
@@ -432,58 +480,6 @@ public class PixelPacker {
         return pixelSheet.pack(read(rootImageFile), array, properties);
     }
 
-    public void pack(File rootImageFile, File imageFile, File propFile) {
-        pack(rootImageFile, imageFile, readProperties(propFile));
-    }
-
-    public void pack(File rootImageFile, File imageFile, Properties properties) {
-        if (null != properties) {
-//            System.out.println("pp450:" + properties);
-            if (null != imageFile) {
-                Object object = properties.get(tag_name);
-                if (null == object) {
-                    for (int i = 0; i < properties.size(); i++) {
-                        object = properties.get(i);
-                        if (null == object) {
-                            object = properties.get(String.valueOf(i));
-                        }
-                        if (object instanceof Properties) {
-                            Properties prop = (Properties) object;
-                            object = prop.get(tag_name);
-                            if (null != object) {
-                                String name = object.toString();
-                                if (imageFile.getName().equals(name) || imageFile.getName().startsWith(name)) {
-                                    pack(rootImageFile, imageFile, prop, name);
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    pack(rootImageFile, imageFile, properties, object.toString());
-                }
-            }
-        }
-    }
-
-    private void pack(File rootImageFile, File imageFile, Properties properties, String name) {
-        if (null != imageFile && null != properties && null != name) {
-            if (imageFile.getName().equals(name) || imageFile.getName().startsWith(name)) {
-                int x = -1;
-                int y = -1;
-                Object obj = properties.get(tag_bounds_x);
-                if (null != obj) {
-                    x = (int) obj;
-                }
-                obj = properties.get(tag_bounds_y);
-                if (null != obj) {
-                    y = (int) obj;
-                }
-                pack(rootImageFile, imageFile, x, y);
-            }
-        }
-    }
-
     public void pack(File rootImageFile, File imageFile, int x, int y) {
         BufferedImage image = pixelSheet.pack(read(rootImageFile), read(imageFile), x, y);
 //        System.out.println("pp502: x:" + x + "/y:" + y + "/img:" + (null == image));
@@ -491,23 +487,8 @@ public class PixelPacker {
         pack(getPrefix(rootImageFile.getAbsolutePath()), image, null, info);
     }
 
-    public void pack(File imageFile, File propFile, boolean isTrim) {
-        pack(imageFile, readProperties(propFile), isTrim);
-    }
-
-    public void pack(File imageFile, Properties properties, boolean isTrim) {
-        if (null != imageFile) {
-
-            File dirFile;
-            if (imageFile.isFile()) {
-                dirFile = imageFile.getParentFile();
-            } else {
-                dirFile = imageFile;
-            }
-            if (null != dirFile) {
-                pack(dirFile.listFiles(), properties, isTrim);
-            }
-        }
+    public void pack(File[] array, File propFile, boolean isTrim) {
+        pack(array, readProperties(propFile), isTrim);
     }
 
     public void pack(File[] array, Properties properties, boolean isTrim) {
@@ -578,28 +559,12 @@ public class PixelPacker {
         return pixelSheet.pack(array, properties, isTrim);
     }
 
-    public void packKeepSize(File file, boolean isTrim) {
-        packKeepSize(file, 0, 0, 0, 0, isTrim);
-    }
-
-    public void packKeepSize(File file, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {
-        pack(file, x, y, KeepSize, KeepSize, MaxSize, MaxSize, lineWidth, rowHeight, isTrim);
-    }
-
     public void packKeepSize(File[] array, boolean isTrim) {
         packKeepSize(array, 0, 0, 0, 0, isTrim);
     }
 
     public void packKeepSize(File[] array, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {
         pack(array, x, y, KeepSize, KeepSize, MaxSize, MaxSize, lineWidth, rowHeight, isTrim);
-    }
-
-    public void packMaxSize(File file, boolean isTrim) {
-        packMaxSize(file, 0, 0, 0, 0, isTrim);
-    }
-
-    public void packMaxSize(File file, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {
-        pack(file, x, y, MaxSize, MaxSize, MaxSize, MaxSize, lineWidth, rowHeight, isTrim);
     }
 
     public void packMaxSize(File[] array, boolean isTrim) {
@@ -610,28 +575,12 @@ public class PixelPacker {
         pack(array, x, y, MaxSize, MaxSize, MaxSize, MaxSize, lineWidth, rowHeight, isTrim);
     }
 
-    public void packLineKeepSize(File file, boolean isTrim) {
-        packLineKeepSize(file, 0, 0, 0, 0, isTrim);
-    }
-
-    public void packLineKeepSize(File file, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {
-        pack(file, x, y, KeepSize, KeepSize, MaxSize, 1, lineWidth, rowHeight, isTrim);
-    }
-
     public void packLineKeepSize(File[] array, boolean isTrim) {
         packLineKeepSize(array, 0, 0, 0, 0, isTrim);
     }
 
     public void packLineKeepSize(File[] array, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {
         pack(array, x, y, KeepSize, KeepSize, MaxSize, 1, lineWidth, rowHeight, isTrim);
-    }
-
-    public void packLineMaxSize(File file, boolean isTrim) {
-        packLineMaxSize(file, 0, 0, 0, 0, isTrim);
-    }
-
-    public void packLineMaxSize(File file, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {
-        pack(file, x, y, MaxSize, MaxSize, MaxSize, 1, lineWidth, rowHeight, isTrim);
     }
 
     public void packLineMaxSize(File[] array, boolean isTrim) {
@@ -642,28 +591,12 @@ public class PixelPacker {
         pack(array, x, y, MaxSize, MaxSize, MaxSize, 1, lineWidth, rowHeight, isTrim);
     }
 
-    public void packRowKeepSize(File file, boolean isTrim) {
-        packRowKeepSize(file, 0, 0, 0, 0, isTrim);
-    }
-
-    public void packRowKeepSize(File file, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {
-        pack(file, x, y, KeepSize, KeepSize, 1, MaxSize, lineWidth, rowHeight, isTrim);
-    }
-
     public void packRowKeepSize(File[] array, boolean isTrim) {
         packRowKeepSize(array, 0, 0, 0, 0, isTrim);
     }
 
     public void packRowKeepSize(File[] array, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {
         pack(array, x, y, KeepSize, KeepSize, 1, MaxSize, lineWidth, rowHeight, isTrim);
-    }
-
-    public void packRowMaxSize(File file, boolean isTrim) {
-        packRowMaxSize(file, 0, 0, 0, 0, isTrim);
-    }
-
-    public void packRowMaxSize(File file, int x, int y, int lineWidth, int rowHeight, boolean isTrim) {
-        pack(file, x, y, MaxSize, MaxSize, 1, MaxSize, lineWidth, rowHeight, isTrim);
     }
 
     public void packRowMaxSize(File[] array, boolean isTrim) {
@@ -674,10 +607,6 @@ public class PixelPacker {
         pack(array, x, y, MaxSize, MaxSize, 1, MaxSize, lineWidth, rowHeight, isTrim);
     }
 
-    public void packPolygon(File file, boolean isTrim) {
-        packPolygon(file, isTrim, false);
-    }
-
     public void packPolygon(File[] array, boolean isTrim) {
         packPolygon(array, isTrim, false);
     }
@@ -686,27 +615,8 @@ public class PixelPacker {
         return pixelSheet.packPolygon(array, isTrim);
     }
 
-    public void packPolygonNon(File file, boolean isTrim) {
-        packPolygon(file, isTrim, true);
-    }
-
     public void packPolygonNon(File[] array, boolean isTrim) {
         packPolygon(array, isTrim, true);
-    }
-
-    private void packPolygon(File file, boolean isTrim, boolean isAlpha) {
-        if (null != file) {
-            File dirFile;
-            if (file.isFile()) {
-                dirFile = file.getParentFile();
-            } else {
-                dirFile = file;
-            }
-            if (null != dirFile) {
-                File[] array = dirFile.listFiles();
-                packPolygon(array, isTrim, isAlpha);
-            }
-        }
     }
 
     private void packPolygon(File[] array, boolean isTrim, boolean isAlpha) {
@@ -741,11 +651,6 @@ public class PixelPacker {
 
     private BufferedImage packPolygonNon(BufferedImage[] array, boolean isTrim) {
         return pixelSheet.packPolygonNon(array, isTrim);
-    }
-
-    public void packShape(File file, boolean isTrim) {
-        pixelSheet.setCheckStyle(PixelSheet.Area_Style_Shape);
-        packPolygon(file, isTrim, true);
     }
 
     public void packShape(File[] array, boolean isTrim) {
@@ -810,11 +715,13 @@ public class PixelPacker {
     }
 
     private void unpack(File imageFile, Properties properties, boolean isTrim, boolean isAlpha) {
+//        System.out.println("pp813: properties is null:" + (null == properties));
         if (null != properties) {
             if (null == imageFile) {
                 return;
             }
             String info = suffix_Unpack + suffix_Properties + isTrim;
+//            System.out.println("pp818:" + properties.size());
             ArrayList<BufferedImage> arrayList = unpackList(read(imageFile), properties, isTrim, isAlpha);
 //            unpack(imageFile, arrayList, null, info);
             unpack(imageFile, arrayList, properties, info);
@@ -864,9 +771,7 @@ public class PixelPacker {
             ArrayList<BufferedImage> arrayList = new ArrayList<>();
             for (int i = 0; i < array.length; i++) {
                 BufferedImage image = read(array[i]);
-                if (null != image) {
-                    arrayList.add(image);
-                }
+                arrayList.add(image);
             }
             return arrayList;
         }
