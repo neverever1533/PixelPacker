@@ -34,8 +34,8 @@ public class PixelSheet {
     public static int Pack_Level_Normal = 0;
     public static int Pack_Level_Extreme = 1;
 
-    //    private boolean is_pack_vertical = Is_Pack_Vertical;
     private boolean is_pack_vertical = Is_Pack_Horizontal;
+    //    private boolean is_pack_vertical = Is_Pack_Vertical;
     private boolean is_direction_right = Is_Direction_Right;
     private boolean is_direction_down = Is_Direction_Down;
 
@@ -551,7 +551,7 @@ public class PixelSheet {
             updateImage(array, isTrim);
             Dimension canvas = getPackSize();
             if (null == canvas) {
-                if (null != properties && properties.size() > 1) {
+                if (null != properties && !properties.isEmpty()) {
                     canvas = getSize(properties);
                 } else {
                     canvas = getSize(array);
@@ -609,40 +609,21 @@ public class PixelSheet {
         if (null != properties) {
             int width = 0;
             int height = 0;
-            int x = 0;
-            int y = 0;
-            int w = 0;
-            int h = 0;
-            int w_;
-            int h_;
             Collection<Object> values = properties.values();
             for (Iterator<Object> iterator = values.iterator(); iterator.hasNext(); ) {
                 Object object = iterator.next();
                 if (object instanceof Properties) {
                     Properties prop = (Properties) object;
-                    Object obj = prop.get(tag_bounds_x);
-                    if (null != obj) {
-                        x = (int) obj;
-                    }
-                    obj = prop.get(tag_bounds_y);
-                    if (null != obj) {
-                        y = (int) obj;
-                    }
-                    obj = prop.get(tag_bounds_width);
-                    if (null != obj) {
-                        w = (int) obj;
-                    }
-                    obj = prop.get(tag_bounds_height);
-                    if (null != obj) {
-                        h = (int) obj;
-                    }
-                    w_ = x + w;
-                    if (width < w_) {
-                        width = w_;
-                    }
-                    h_ = y + h;
-                    if (height < h_) {
-                        height = h_;
+                    Rectangle rectangle = getBounds(prop);
+                    if (null != rectangle) {
+                        int w_ = rectangle.x + rectangle.width;
+                        if (width < w_) {
+                            width = w_;
+                        }
+                        int h_ = rectangle.y + rectangle.height;
+                        if (height < h_) {
+                            height = h_;
+                        }
                     }
                 }
             }
@@ -651,6 +632,87 @@ public class PixelSheet {
             }
         }
         return null;
+    }
+
+    public Rectangle getBounds(Properties properties) {
+        return getBounds(properties, false);
+    }
+
+    public Rectangle getBounds(Properties properties, int index) {
+        return getBounds(properties, index, false);
+    }
+
+    private Rectangle getBounds(Properties properties, int index, boolean isTrim) {
+        if (null != properties) {
+            Object object = properties.get(index);
+            if (null == object) {
+                object = properties.get(String.valueOf(index));
+            }
+            if (object instanceof Properties) {
+                Properties prop = (Properties) object;
+                if (isTrim) {
+                    return getTrimBounds(prop);
+                } else {
+                    return getBounds(prop);
+                }
+            }
+        }
+        return null;
+    }
+
+    private Rectangle getBounds(Properties properties, boolean isTrim) {
+        int x;
+        int y;
+        int width;
+        int height;
+        if (isTrim) {
+            int left = getValue(properties, tag_bounds_left);
+            int right = getValue(properties, tag_bounds_right);
+            int top = getValue(properties, tag_bounds_top);
+            int bottom = getValue(properties, tag_bounds_bottom);
+            x = left;
+            y = top;
+            if (right >= 0 && left >= 0) {
+                width = right - left;
+            } else {
+                width = 0;
+            }
+            if (bottom >= 0 && top >= 0) {
+                height = bottom - top;
+            } else {
+                height = 0;
+            }
+        } else {
+            x = getValue(properties, tag_bounds_x);
+            y = getValue(properties, tag_bounds_y);
+            width = getValue(properties, tag_bounds_width);
+            height = getValue(properties, tag_bounds_height);
+        }
+        if (x >= 0 && y >= 0 && width > 0 && height > 0) {
+            return new Rectangle(x, y, width, height);
+        }
+        return null;
+    }
+
+    public Rectangle getTrimBounds(Properties properties) {
+        return getBounds(properties, true);
+    }
+
+    public Rectangle getTrimBounds(Properties properties, int index) {
+        return getBounds(properties, index, true);
+    }
+
+    public int getValue(Properties properties, String key) {
+        int value = -1;
+        if (null != properties && null != key) {
+            Object object = properties.get(key);
+            if (object instanceof Integer) {
+                value = (int) object;
+            } else if (object instanceof String) {
+                value = Integer.parseInt((String) object);
+            }
+        }
+        return value;
     }
 
     public void setPackDirection(boolean isDirectionRight, boolean isDirectionDown) {
@@ -969,8 +1031,8 @@ public class PixelSheet {
     private BufferedImage unpack(BufferedImage root, Properties properties, int index, boolean isTrim, boolean isAlpha) {
         if (null != root && null != properties) {
 //            System.out.println("ps971:" + properties);
-            Rectangle r = getBounds(properties, index);
-            if (null != r) {
+            Rectangle rectangle = getBounds(properties, index);
+            if (null != rectangle) {
                 if (isAlpha) {
                     return unpackNon(root, properties, index, isTrim);
                 } else {
@@ -1081,58 +1143,6 @@ public class PixelSheet {
                 }
             }
             return image;
-        }
-        return null;
-    }
-
-    public Rectangle getBounds(Properties properties, int index) {
-        if (null != properties) {
-            Object object = properties.get(index);
-            if (null == object) {
-                object = properties.get(String.valueOf(index));
-            }
-            if (object instanceof Properties) {
-                return getBounds((Properties) object);
-            }
-        }
-        return null;
-    }
-
-    public Rectangle getBounds(Properties properties) {
-        if (null != properties) {
-            Object x = properties.get(tag_bounds_x);
-            Object y = properties.get(tag_bounds_y);
-            Object width = properties.get(tag_bounds_width);
-            Object height = properties.get(tag_bounds_height);
-            if (null != x && null != y && null != width && null != height) {
-                return new Rectangle((int) x, (int) y, (int) width, (int) height);
-            }
-        }
-        return null;
-    }
-
-    public Rectangle getTrimBounds(Properties properties, int index) {
-        if (null != properties) {
-            Object object = properties.get(index);
-            if (null == object) {
-                object = properties.get(String.valueOf(index));
-            }
-            if (object instanceof Properties) {
-                return getTrimBounds((Properties) object);
-            }
-        }
-        return null;
-    }
-
-    public Rectangle getTrimBounds(Properties properties) {
-        if (null != properties) {
-            Object left = properties.get(tag_bounds_left);
-            Object right = properties.get(tag_bounds_right);
-            Object top = properties.get(tag_bounds_top);
-            Object bottom = properties.get(tag_bounds_bottom);
-            if (null != left && null != right && null != top && null != bottom) {
-                return new Rectangle((int) left, (int) top, (int) right - (int) left, (int) bottom - (int) top);
-            }
         }
         return null;
     }
