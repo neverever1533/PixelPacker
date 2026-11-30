@@ -147,19 +147,21 @@ public class PixelPacker {
             for (Iterator<Object> iterator = keys.iterator(); iterator.hasNext(); ) {
                 Object key = iterator.next();
                 Object object = properties.get(key);
-//                System.out.println("pp150:" + object);
+//                System.out.println("pp150:" + object.getClass());
                 if (object instanceof Properties) {
                     Properties p_info = (Properties) object;
+//                    System.out.println("pp153:" + p_info);
                     Properties p = new Properties();
                     Object obj = p_info.get(tag_bounds);
                     if (obj instanceof Properties) {
                         Properties p_bounds = (Properties) obj;
-                        Rectangle bounds = pixelSheet.getBounds(p_bounds);
-                        if (null != bounds) {
-                            p.put(tag_bounds_x, bounds.x);
-                            p.put(tag_bounds_y, bounds.y);
-                            p.put(tag_bounds_width, bounds.width);
-                            p.put(tag_bounds_height, bounds.height);
+//                        System.out.println("pp158:" + p_bounds);
+                        Rectangle rectangle = pixelSheet.getBounds(p_bounds);
+                        if (null != rectangle) {
+                            p.put(tag_bounds_x, rectangle.x);
+                            p.put(tag_bounds_y, rectangle.y);
+                            p.put(tag_bounds_width, rectangle.width);
+                            p.put(tag_bounds_height, rectangle.height);
                         }
                     } else {
                         return properties;
@@ -167,12 +169,13 @@ public class PixelPacker {
                     obj = p_info.get(tag_trims);
                     if (obj instanceof Properties) {
                         Properties p_trims = (Properties) obj;
-                        Rectangle trims = pixelSheet.getTrimBounds(p_trims);
-                        if (null != trims) {
-                            p.put(tag_bounds_left, trims.x);
-                            p.put(tag_bounds_right, trims.x + trims.width);
-                            p.put(tag_bounds_top, trims.y);
-                            p.put(tag_bounds_bottom, trims.y + trims.height);
+//                        System.out.println("pp176:" + p_trims);
+                        Rectangle rectangle = pixelSheet.getTrimBounds(p_trims);
+                        if (null != rectangle) {
+                            p.put(tag_bounds_left, rectangle.x);
+                            p.put(tag_bounds_right, rectangle.x + rectangle.width);
+                            p.put(tag_bounds_top, rectangle.y);
+                            p.put(tag_bounds_bottom, rectangle.y + rectangle.height);
                         }
                     }
                     obj = p_info.get(tag_name);
@@ -715,7 +718,7 @@ public class PixelPacker {
     }
 
     private void unpack(File imageFile, Properties properties, boolean isTrim, boolean isAlpha) {
-//        System.out.println("pp813: properties is null:" + (null == properties));
+//        System.out.println("pp813: properties:" + properties);
         if (null != properties) {
             if (null == imageFile) {
                 return;
